@@ -1,0 +1,25 @@
+.denryu-spine{border-color:#8ca7c9;background:linear-gradient(90deg,#a8bedc,#e4eefb 18%,#d5e3f5 82%,#95afcf)}
+.league{width:100%;table-layout:fixed;border-collapse:collapse;font-size:12px;text-align:center}.league th{font-weight:500;color:var(--muted);height:26px}.league td{border:1px solid #aeb9a8;height:30px;padding:0}.league td button{display:block;width:100%;height:30px;padding:0;background:transparent;border:0;font-size:17px}.league td .league-read{background:#e7eee3}.league-self{background:#eef0e9;color:#a0a89d}.league-players{display:grid;grid-template-columns:1fr 1fr;gap:7px 22px;padding-left:24px;font-size:11px;line-height:1.4;margin:18px 0}.league-players li{overflow-wrap:anywhere}.denryu-note,.denryu-source{font-size:11px;line-height:1.6;color:var(--muted)}.denryu-source a{color:inherit}.game-heading{margin:8px 0 20px}.game-heading p{font-size:11px;color:var(--muted)}.game-heading h1{font-size:16px;font-weight:500;line-height:1.7;margin:0}.game-band{display:grid;grid-template-rows:repeat(2,auto);grid-template-columns:repeat(10,minmax(0,1fr));grid-auto-flow:column;direction:rtl;list-style:none;padding:14px 0;margin:0;border-bottom:1px solid var(--line);row-gap:16px}.game-move{direction:ltr;display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0}.game-move small{font:9px/1.2 -apple-system,sans-serif;color:var(--muted)}.game-symbol{writing-mode:vertical-rl;text-orientation:upright;font:20px/1.15 'Hiragino Mincho ProN','Yu Mincho',serif;letter-spacing:0;min-height:5em}.game-ending{font:16px/1.7 'Hiragino Mincho ProN','Yu Mincho',serif;margin:24px 0}.denryu-page .page-heading h1{font-size:22px}@media(max-width:350px){.game-symbol{font-size:18px}.league td,.league td button{height:27px}.league-players{font-size:10px}}
+.denryu-page>.denryu-note,.denryu-page>.denryu-source{display:block;float:none;width:100%;clear:both}.denryu-page>.primary{display:block;float:none;width:100%;clear:both}
+
+.self-report.denryu-report{grid-template-columns:1fr 1fr}.denryu-report .grade[aria-pressed="true"]{background:#397555;border-color:#254c37;color:#fff}
+
+.page-body.denryu-cover{display:flex;flex-direction:column;gap:10px;overflow:hidden;padding:4px 0 8px;container-type:size}
+.denryu-cover>*{flex-shrink:0}.denryu-cover .page-heading{margin:4px 0 0}.denryu-cover .page-heading h1{font-size:19px;line-height:1.35}
+.denryu-cover .league{align-self:center}.denryu-cover .league th,.denryu-cover .league td,.denryu-cover .league td button{height:var(--league-cell);min-height:0;line-height:1;padding:0}.denryu-cover .league td button{font-size:clamp(11px,2.7cqh,17px)}
+.denryu-cover .league-players{margin:0;padding-left:22px;gap:5px 20px;font-size:11px;line-height:1.3}
+.denryu-cover>.problem-dock{margin-top:auto;padding:12px 0 16px}
+@container(max-height:480px){.denryu-cover .league-players{font-size:10px;gap:3px 18px}.denryu-cover .page-heading h1{font-size:17px}}
+.denryu-cover .league th{font-size:min(12px,calc(var(--league-cell)*.8))}.denryu-cover .league td button{font-size:min(17px,calc(var(--league-cell)*.8))}.denryu-cover .league td{font-size:min(12px,calc(var(--league-cell)*.8))}
+
+.game-heading{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:8px;align-items:center}.game-heading>p{grid-column:1/-1}.game-heading .round-badge{padding:4px 6px;font-size:10px}.game-page>.problem-dock{margin-top:auto}
+
+.denryu-spine .spine-title{white-space:nowrap}.denryu-spine .spine-league{writing-mode:horizontal-tb;font-size:12px;white-space:nowrap;margin-bottom:6px}.denryu-spine .spine-edition{writing-mode:horizontal-tb}html[lang="en"] .denryu-spine .spine-league{font-size:10px}
+
+.game-band-group{display:grid;grid-template-columns:minmax(0,1fr) 1.5em;column-gap:.65em;border-bottom:1px solid var(--line);font-size:20px}.game-band-group>.game-band{min-width:0;border-bottom:0}.game-band-label{grid-column:2;grid-row:1;align-self:start;justify-self:center;margin:14px 0 0}.game-band-group>.game-band{grid-column:1;grid-row:1}@media(max-width:350px){.game-band-group{font-size:18px}}
+
+.denryu-mini-cover{background:#e4eefb;border-color:#8ca7c9;border-left-color:#40648c}.denryu-mini-cover>strong{font-size:18px;text-align:center;padding-inline:5px}
+
+.denryu-mini-cover>strong{white-space:nowrap;line-height:1.25}.denryu-shop-description{min-width:0;flex:1;container-type:inline-size}.denryu-shop-description h2{font-size:min(20px,8.5cqw)}.denryu-shop-description h2>span{display:block;white-space:nowrap;line-height:1.35}
+
+html[lang="en"] .denryu-shop-description h2{font-size:min(20px,6.7cqw)}

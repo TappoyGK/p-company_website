@@ -1,0 +1,613 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>心眼将棋 — Webお試し版</title><style>
+:root{--paper:#f4f2eb;--surface:#fffef9;--ink:#293c33;--muted:#727d71;--line:#d9dfd1;--type-size:20px;--band-gap:18px}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:14px -apple-system,BlinkMacSystemFont,'Hiragino Sans',sans-serif}button{font:inherit;color:inherit;cursor:pointer}button:focus-visible{outline:3px solid #839650;outline-offset:4px}.phone{width:min(390px,100%);min-height:min(800px,calc(100svh - 32px));margin:16px auto;border:6px solid #293a31;border-radius:42px;background:var(--surface);box-shadow:0 20px 40px #253b3012;position:relative;padding:0 18px;display:flex;flex-direction:column}.status{display:flex;justify-content:space-between;font-size:12px;font-weight:600;padding:17px 6px 18px}.island{position:absolute;top:9px;left:50%;transform:translateX(-50%);background:#293a31;width:98px;height:23px;border-radius:30px}#screen{display:flex;flex-direction:column;flex:1;min-width:0}.question-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0 26px}.question-title h2{font:500 22px 'Hiragino Mincho ProN','Yu Mincho',serif;letter-spacing:.04em;margin:0}.problem-controls{display:flex;align-items:center;gap:6px}.problem-controls .tag{margin-right:6px}.problem-arrow{border:0;background:none;font-size:24px;line-height:1;width:32px;height:36px;padding:0}.problem-arrow:disabled{opacity:.2;cursor:default}.tag{color:var(--muted);font-size:12px;white-space:nowrap}.kifu{display:flex;flex-flow:row-reverse wrap;justify-content:flex-start;align-content:flex-start;row-gap:var(--band-gap);font:var(--type-size)/1.35 'Hiragino Mincho ProN','Yu Mincho',serif;margin:0;padding:0;list-style:none}.position{display:flex;flex-direction:column}.position-group{display:grid;grid-template-columns:minmax(0,1fr) 1.5em;column-gap:.65em;font:var(--type-size)/1.35 'Hiragino Mincho ProN','Yu Mincho',serif;padding:16px 0}.position-group:first-child{padding-top:0}.position-group+.position-group{border-top:1px solid var(--line)}.position-group>.kifu-label{grid-column:2;grid-row:1;justify-self:center;align-self:start;margin:0;font-size:.75em}.position-group>.kifu{grid-column:1;grid-row:1;display:grid;grid-auto-flow:column;grid-template-rows:repeat(var(--rows),auto);grid-auto-columns:1.38em;direction:rtl;justify-content:start;gap:1em 0}.position-group .kifu-entry{direction:ltr}.position.dense{--type-size:16px}.position .kifu-entry{height:auto;min-height:3em}.kifu-entry{flex:0 0 1.38em;width:1.38em;height:4em;display:flex;justify-content:center;align-items:flex-start}.kifu-label{writing-mode:vertical-rl;text-orientation:upright;font-size:.7em;font-weight:600;letter-spacing:.08em;line-height:1.8;color:var(--ink);padding-top:.1em}.piece-position,.hand-piece,.move-symbol{writing-mode:vertical-rl;text-orientation:upright;white-space:nowrap;word-break:keep-all;line-height:1.35;font-variant-numeric:tabular-nums;letter-spacing:0}.actions{margin-top:auto;padding-top:24px}.primary,.secondary{width:100%;border-radius:10px;min-height:46px;padding:12px;border:0;font-size:14px;background:var(--ink);color:var(--surface)}.homebar{height:4px;width:108px;background:#293a31;border-radius:6px;margin:20px auto 12px}.solution-moves .kifu-entry{flex-direction:column;align-items:center;justify-content:flex-start;gap:6px}.move-number{font:11px/1.5 -apple-system,BlinkMacSystemFont,'Hiragino Sans',sans-serif;color:var(--muted);white-space:nowrap}.fixture-label{font-size:12px;color:var(--muted)}@media(max-width:430px){body{background:var(--surface)}.phone{width:100%;min-height:100svh;margin:0;border:0;border-radius:0;box-shadow:none;padding:env(safe-area-inset-top,0px) 16px env(safe-area-inset-bottom,0px)}.status{padding-top:15px}.island{display:none}.homebar{margin-bottom:10px}}@media(max-height:700px){.position.dense{--type-size:16px;--band-gap:12px}:root{--type-size:18px;--band-gap:14px}.question-title{margin:8px 0 20px}.question-title h2{font-size:20px}.homebar{margin-top:14px}.actions{padding-top:20px}}@media(max-height:600px){.position-group{padding-block:8px}:root{--type-size:17px;--band-gap:12px}.question-title{margin:4px 0 18px}.status{padding-block:12px 14px}.position.dense{--type-size:14px;--band-gap:10px}}
+.solution .move-number{font-size:.55em}.solution .solution-moves .kifu-entry{gap:.3em}
+
+.phone{height:min(880px,calc(100svh - 32px));min-height:0;overflow:hidden}.status{flex-shrink:0}#screen{min-height:0;overflow:hidden}.page-body{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:2px 0 20px;scrollbar-width:thin}.page-heading{margin:12px 0 24px}.page-heading h1,.question-title h1{font:500 25px 'Hiragino Mincho ProN','Yu Mincho',serif;margin:0}.page-heading p{color:var(--muted);margin:8px 0 0}.book-cover{padding:16px;background:#fbfaf4;border:1px solid #d3d8ca;border-left:5px solid #40584a;border-radius:3px 12px 12px 3px;margin-bottom:20px;box-shadow:2px 4px 8px #293c3308}.cover-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}.book-title{border:0;background:none;padding:0;font:500 22px 'Hiragino Mincho ProN','Yu Mincho',serif}.round{background:#e8ede2;padding:5px 9px;border-radius:20px;font-size:12px;font-weight:600}.cover-grid{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));grid-template-rows:repeat(9,auto);grid-auto-flow:column;direction:rtl;gap:3px;margin:16px 0}.square{direction:ltr;aspect-ratio:1;min-width:0;padding:0;border:1px solid #c7cebf;border-radius:2px;display:grid;place-items:center;font:10px/1 -apple-system,sans-serif;font-variant-numeric:tabular-nums;color:#566151;background:white}.square.green,.legend i.green{background:#397555;border-color:#397555;color:white}.square.red,.legend i.red{background:#ba514b;border-color:#ba514b;color:white}.square:focus-visible{outline:2px solid #111;outline-offset:1px;z-index:1}.legend{display:flex;justify-content:space-between;gap:5px;font-size:11px;color:#546151;margin:12px 0 18px}.legend span{display:flex;align-items:center;gap:4px}.legend i{height:9px;width:9px;border:1px solid #c7cebf;border-radius:1px;background:white}.cover-bottom{border-top:1px solid var(--line);padding-top:12px;display:flex;align-items:center;justify-content:flex-end;gap:8px;font-size:11px;color:var(--muted)}.cover-bottom button{padding:8px 0 8px 8px;border:0;background:none;white-space:nowrap;color:var(--ink)}.add-cover{width:100%;min-height:160px;border:2px dashed #b1bcab;border-radius:9px;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#65745f}.add-cover span{font-size:38px;font-weight:200}.app-footer{display:flex;border-top:1px solid var(--line);padding:8px 0 0;gap:8px;flex-shrink:0}.app-footer button{flex:1;min-height:42px;background:none;border:0;border-radius:7px;font-size:12px;color:var(--muted)}.app-footer .active{background:#edf0e8;color:var(--ink);font-weight:600}.homebar{flex-shrink:0;margin:9px auto 8px}.goal{padding:12px 0;font-size:14px}.primary{margin:8px 0 0}.history{margin-top:28px}.history h2{font-size:14px}.history p{padding:10px 0;border-bottom:1px solid var(--line);color:#397555}.history time{float:right;color:var(--muted);font-size:12px}.problem-dock{flex-shrink:0;border-top:1px solid var(--line);padding:8px 0;background:var(--surface)}.self-report{padding:0;margin:0;border:0;display:flex;gap:8px;align-items:center}.self-report legend{font-size:11px;color:var(--muted);padding:0 0 6px}.grade{display:flex;align-items:center;justify-content:center;gap:5px;min-height:44px;flex:1;border:1px solid var(--line);border-radius:8px;font-size:14px}.grade input{margin:0;accent-color:#397555;width:16px;height:16px}.grade.red input{accent-color:#ba514b}.grade.green:has(:checked){background:#e5f0e8;border-color:#397555}.grade.red:has(:checked){background:#f8e9e6;border-color:#ba514b}.clear{background:none;border:0;min-height:44px;font-size:12px;padding:0 5px}.problem-nav{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:4px;margin-top:8px}.problem-nav button{min-height:44px;border:0;background:#eef0e9;border-radius:6px;padding:6px 2px;font-size:12px;white-space:nowrap}.problem-nav .current-number{background:none}.problem-nav button:disabled,.clear:disabled{opacity:.35;cursor:default}.eyebrow{font-size:11px;color:var(--muted);margin:0 0 8px}.question-title{margin:8px 0 14px}.reading-progress{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);border-bottom:1px solid var(--line);padding:0 0 12px;margin-bottom:22px}.reading{padding-bottom:12px}.celebration{text-align:center;padding:10px 0}.celebration .page-heading{margin:14px 0}.celebration p{font-size:13px;color:var(--muted)}.seal{display:inline-grid;place-items:center;width:48px;height:48px;border-radius:50%;background:#397555;color:white;font-size:26px}.round-note{text-align:center;font-size:12px;color:var(--muted)}.shop-book{display:flex;align-items:center;gap:24px;border-bottom:1px solid var(--line);padding:16px 0 24px;margin-bottom:12px}.mini-cover{display:flex;flex-direction:column;align-items:center;justify-content:center;width:110px;height:145px;border:1px solid #c7cebf;border-left:5px solid #40584a;background:#edf0e7;border-radius:2px 8px 8px 2px;gap:12px}.mini-cover strong{font:40px serif}.shop-book h2{font:20px serif;margin:0}.shop-book p{color:var(--muted)}.purchase{min-height:42px;border:0;border-radius:20px;background:var(--ink);color:white;padding:0 20px}.restore{display:block;min-height:44px;margin:20px auto 0;border:0;background:none;text-decoration:underline;font-size:13px}.purchase-note,.empty{font-size:12px;color:var(--muted);line-height:1.7}.notice{font-size:12px;margin:0;padding:8px;background:#edf0e8}dialog{max-width:310px;border:1px solid var(--line);border-radius:16px;background:var(--surface);padding:24px;color:var(--ink)}dialog::backdrop{background:#1e2d2366}dialog h2{font:23px serif}dialog p{line-height:1.7;font-size:13px}dialog button{width:100%;margin-top:8px;min-height:44px;border:0;border-radius:8px}#purchase-confirm{background:var(--ink);color:white}.design-tools{position:fixed;left:24px;top:26px;width:190px;color:var(--muted);font-size:12px;line-height:1.8}.design-tools label{display:block;margin-bottom:8px}.design-tools select{max-width:100%;padding:8px;background:var(--surface);border:1px solid var(--line);color:var(--ink)}@media(max-width:850px){.design-tools{position:static;margin:16px auto;width:min(390px,100%);padding:0 16px}}@media(max-width:430px){.phone{height:100svh;min-height:0;border:0;margin:0;padding:env(safe-area-inset-top,0px) 16px env(safe-area-inset-bottom,0px)}.design-tools{position:static}.page-heading h1,.question-title h1{font-size:23px}}@media(prefers-reduced-motion:no-preference){.celebration .seal{animation:appear .4s ease-out}@keyframes appear{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}}
+.app-footer{flex-direction:column;gap:0;background:#eef0e9;margin-inline:-18px;padding:0 18px;flex-shrink:0}.app-tabs{display:flex;gap:0}.app-footer .problem-nav{margin:0;gap:0;grid-template-columns:1fr 1fr 1fr}.app-footer button,.app-footer .problem-nav button{background:none;border-radius:0;min-height:48px;color:var(--ink)}.app-footer .problem-nav .current-number{opacity:1;color:var(--muted)}.app-footer .app-tabs{border-top:1px solid #d9dfd1}.app-footer .active{background:none;font-weight:700;text-decoration:underline;text-underline-offset:6px}@media(max-width:430px){.app-footer{margin-inline:-16px;padding-inline:16px}}
+.board-progress{display:grid;grid-template-columns:minmax(0,1fr) 22px;grid-template-rows:22px auto;margin:16px 0}.board-files{grid-column:1;grid-row:1;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));padding:0 1px}.board-ranks{grid-column:2;grid-row:2;display:grid;grid-template-rows:repeat(9,minmax(0,1fr));padding:1px 0}.board-files span,.board-ranks span{display:grid;place-items:center;font:12px/1 -apple-system,BlinkMacSystemFont,sans-serif;color:var(--muted);font-variant-numeric:tabular-nums}.board-progress>.cover-grid{grid-column:1;grid-row:2;margin:0;aspect-ratio:1;grid-template-rows:repeat(9,minmax(0,1fr))}.board-stars{grid-column:1;grid-row:2;position:relative;margin:1px;pointer-events:none;z-index:1}.board-stars i{position:absolute;width:5px;height:5px;border-radius:50%;background:var(--ink);transform:translate(-50%,-50%)}.board-stars i:nth-child(1){left:33.333333%;top:33.333333%}.board-stars i:nth-child(2){left:66.666667%;top:33.333333%}.board-stars i:nth-child(3){left:33.333333%;top:66.666667%}.board-stars i:nth-child(4){left:66.666667%;top:66.666667%}.cover-grid{gap:0;border:1px solid #8b9785}.cover-grid>.square{border:0;border-radius:0;box-shadow:inset 1px -1px #8b9785}.cover-grid>.square:nth-child(9n){box-shadow:inset 1px 0 #8b9785}.cover-grid>.square:nth-child(n+73){box-shadow:inset 0 -1px #8b9785}.cover-grid>.square:last-child{box-shadow:none}
+.nav-square{display:inline-block;width:.85em;height:.85em;margin-left:.35em;vertical-align:-.05em;border:1px solid var(--ink);background:#fff}.nav-square.red{background:#ba4f4a}.nav-square.green{background:#387554}.footer-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.problem-dock{border-top:0;padding:16px 0 32px}.round-action{display:flex;align-items:center;justify-content:center;width:72px;height:72px;min-height:72px;margin:0 auto;padding:0;border:0;border-radius:50%;background:var(--ink);color:var(--surface);font-size:17px}.return-question{margin-top:20px}.return-question svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}@media(max-height:600px){.problem-dock{padding:12px 0 24px}.round-action{width:64px;height:64px;min-height:64px}.return-question{margin-top:12px}}.app-footer .footer-nav button{font-size:11px;line-height:1.4;min-height:56px;padding:6px 2px;white-space:normal}.footer-nav button:disabled{opacity:.35;cursor:default}.footer-nav .current-number:disabled{opacity:1;color:var(--muted)}
+
+.self-report{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;padding:0 8px}.self-report legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.self-report .grade,.self-report .grade-clear{position:relative;display:flex;flex-direction:column;justify-content:center;gap:5px;min-height:88px;padding:10px 4px;border:2px solid transparent;border-radius:16px;font-size:12px;cursor:pointer;background:transparent}.self-report .grade.green{color:#397555;background:#edf4ee}.self-report .grade.red{color:#ba514b;background:#fbefed}.self-report .grade-clear{color:#727d71;background:#f0f1eb}.self-report .grade input{position:absolute;width:1px;height:1px;margin:0;opacity:0;clip-path:inset(50%)}.grade-icon{width:38px;height:38px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.grade-clear .grade-icon{stroke-width:2}.self-report .grade.green:has(:checked){background:#397555;border-color:#254c37;color:#fff}.self-report .grade.red:has(:checked){background:#ba514b;border-color:#843834;color:#fff}.self-report .grade:has(:focus-visible){outline:3px solid #839650;outline-offset:3px}.self-report .grade-clear:disabled{opacity:.35;cursor:default}@media(max-height:600px){.self-report .grade,.self-report .grade-clear{min-height:72px;padding-block:6px}.grade-icon{width:30px;height:30px}}
+
+/* Free space separates short content from controls; long content scrolls as one flow. */
+.page-body.reading{display:flex;flex-direction:column;padding-bottom:0}
+.page-body.reading>*{flex-shrink:0}
+.page-body.reading>.problem-dock{margin-top:auto;padding-top:32px}
+.resume-book{margin:0 auto}
+.round-badge{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;min-height:30px;padding:5px 12px;border:1px solid;border-radius:16px;font-size:12px;font-weight:600;white-space:nowrap}.round-badge.bronze{color:#70401f;border-color:#bb875b;background:linear-gradient(135deg,#f5e3cd,#dbb28b)}.round-badge.silver{color:#444e58;border-color:#aab3bd;background:linear-gradient(135deg,#f3f5f7,#ccd2da)}.round-badge.gold{color:#6c4c0a;border-color:#c8a340;background:linear-gradient(135deg,#fff0b8,#e5c565)}.round-badge.purple{color:#633c86;border-color:#ad8ac9;background:linear-gradient(135deg,#f0e5fa,#d7bde9)}
+.page-heading.has-round{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.page-heading.has-round>p{width:100%}.history p{display:flex;align-items:center;gap:8px}.history time{float:none;margin-left:auto}
+
+.bookshelf{--book-height:304px;--shelf-gap:28px;--shelf-thickness:12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));grid-auto-rows:var(--book-height);gap:var(--shelf-gap) 10px;align-items:end;padding:var(--shelf-gap) 4px var(--shelf-thickness);background:repeating-linear-gradient(to bottom,#c7a47a 0px,#dec09a 2px,#b88e61 3px,#c49d72 9px,#98714d 11px,#98714d var(--shelf-thickness),transparent var(--shelf-thickness),transparent calc(var(--book-height) + var(--shelf-gap)))}
+.book-spine,.add-spine{height:var(--book-height);min-width:0;padding:14px 5px 12px;display:flex;flex-direction:column;align-items:center;border-radius:5px 5px 2px 2px}
+.book-spine{border:1px solid #aeb9a8;background:linear-gradient(90deg,#d7dfcf 0%,#f6f5eb 15%,#eeeee2 80%,#d8ddcf 100%);box-shadow:3px 3px 5px #293c331a}
+.book-spine.has-actions{padding:0;overflow:hidden}.spine-open{display:grid;grid-template-rows:26px minmax(0,1fr) 20px 26px;justify-items:center;align-items:start;flex:1;width:100%;min-height:0;padding:14px 5px 0;border:0;background:none}.spine-open>.round-badge{grid-row:1}.spine-open>.spine-title{grid-row:2;margin:20px 0 0}.spine-open>.spine-league{grid-row:3}.spine-open>.spine-edition{grid-row:4;margin:0}.spine-transfer{flex-shrink:0;width:100%;min-height:44px;padding:8px 2px;border:0;border-top:1px solid #aeb9a8;background:#ffffff40;font-size:11px}.spine-transfer{display:grid;place-items:center}.spine-transfer svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.archive-heading{font:500 25px 'Hiragino Mincho ProN','Yu Mincho',serif;margin:32px 0 24px}.archive-empty{grid-column:1/-1;align-self:center;text-align:center;color:var(--muted);font-size:13px}
+.book-spine .round-badge{padding:4px 6px;font-size:10px;min-height:26px;max-width:100%}
+.spine-title{writing-mode:vertical-rl;text-orientation:upright;font:22px/1.35 'Hiragino Mincho ProN','Yu Mincho',serif;letter-spacing:.1em;margin:auto 0}
+.spine-open{grid-template-columns:minmax(0,1fr);grid-template-rows:26px minmax(0,1fr) 20px 26px;flex:0 0 calc(var(--book-height) - 46px);height:calc(var(--book-height) - 46px)}.spine-open>*{grid-column:1}.spine-digits{text-combine-upright:all;margin-inline-end:.1em}
+.add-spine{border:2px dashed #b1bcab;background:none;color:#65745f}.spine-plus{font-size:30px;line-height:1}.add-spine .spine-title{writing-mode:horizontal-tb;font:12px -apple-system,sans-serif;margin:0;letter-spacing:normal}.add-spine{justify-content:center;gap:12px}
+.spine-edition{font-size:12px;white-space:nowrap;margin:0 0 12px}.mini-cover{flex-shrink:0;width:100px}.mini-cover>span{font-size:12px}.mini-cover>strong{font-size:22px}.catalog-description{font-size:13px;line-height:1.7;color:var(--muted)}
+.question-title{display:block}.question-title-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.solution .position-group>.kifu-label{padding-top:0}
+.fixed-problem-header{flex-shrink:0;background:var(--surface);padding-top:2px}.answer-number-header .position-group{padding:0 0 .3em}.answer-number-header .kifu-entry{height:auto;min-height:0}.answer-number-header .kifu-label{visibility:hidden}
+.fixed-main-answer{border-bottom:1px solid var(--line);padding-top:2px}.page-body>.position.solution>.position-group:first-child{padding-top:16px}
+.manual-spine{border-color:#b8ac94;background:linear-gradient(90deg,#d4c7ad,#f5efdf 18%,#ebe1ca 82%,#d3c4a7)}
+.manual-spine .spine-edition{font-size:11px}
+.manual-content{font-size:14px;line-height:1.9;padding:0 2px 20px;overflow-wrap:anywhere}
+.manual-content h2{font:500 21px/1.5 'Hiragino Mincho ProN','Yu Mincho',serif;margin:0 0 20px}
+.notation-guide{width:100%;border-collapse:collapse;margin:12px 0 20px;font-size:13px}.notation-guide th,.notation-guide td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}.notation-guide th{width:5em;font-weight:600;white-space:nowrap}
+.manual-content .manual-next-topic{margin-top:32px}.manual-content h3{font-size:16px;line-height:1.6;margin:0 0 10px}
+.manual-content section{padding:22px 0;border-top:1px solid var(--line)}
+.manual-content ul{margin:0;padding-left:1.3em}.manual-content li+li{margin-top:10px}
+.manual-content p{margin:0 0 12px}.manual-content p:last-child{margin-bottom:0}
+.manual-content a{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.manual-content .manual-source{font-size:12px;color:var(--muted)}
+.app-header{flex-shrink:0;padding:2px 0 12px;border-bottom:1px solid var(--line);background:var(--surface);text-align:center}.app-header p{margin:0;font:500 18px/1.5 'Hiragino Mincho ProN','Yu Mincho',serif;letter-spacing:.08em}
+.app-header{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;align-items:center;column-gap:2px}.app-header p{grid-column:2;white-space:nowrap}.language-select{grid-column:3;min-width:0;width:48px;height:44px;padding:0 2px;border:0;border-radius:6px;background:transparent;color:var(--ink);font:12px -apple-system,BlinkMacSystemFont,sans-serif;cursor:pointer}.language-select:focus-visible{outline:3px solid #839650;outline-offset:2px}
+.shop-book.locked .mini-cover{background:#eeeee8;border-color:#c7cebf}.lock-icon{width:18px;height:18px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.shop-book.locked .purchase{display:inline-flex;align-items:center;justify-content:center;gap:7px}.purchase:disabled{background:#e5e7df;color:#71796e;cursor:default}
+html[lang="en"] .app-header p{font-size:14px;letter-spacing:0}
+html[lang="en"] .spine-edition{font-size:10px}
+html[lang="en"] .mini-cover>strong{font-size:14px}
+html[lang="en"] .spine-title{text-orientation:mixed;letter-spacing:.03em;font-family:-apple-system,BlinkMacSystemFont,sans-serif;font-size:19px}
+html[lang="en"] .add-spine .spine-title{font-size:12px}
+html[lang="en"] .round-action{font-size:14px}
+html[lang="en"] .page-heading h1{font-size:23px}
+.bilingual-guide th{white-space:normal;overflow-wrap:anywhere;width:40%}
+.header-help{grid-column:1;grid-row:1;width:48px;min-height:44px;padding:0;border:0;background:none;font-size:12px}.header-help[hidden]{display:none}.app-header p,.language-select{grid-row:1}
+#notation-help-dialog{position:fixed;margin:0;padding:14px;max-width:none;max-height:none;border:1px solid var(--line);border-radius:20px;color:var(--ink);background:var(--surface);box-sizing:border-box}
+#notation-help-dialog[open]{display:flex;flex-direction:column}#notation-help-dialog::backdrop{background:#14291f66}
+.help-top{display:flex;align-items:center;justify-content:space-between;flex-shrink:0}.help-top h2{margin:0;font-size:17px;font-weight:600}.help-top button{width:44px;height:44px;border:0;background:none;font-size:26px;padding:0}
+#notation-help-content{min-height:0;overflow:auto;font-size:12px;line-height:1.3}.help-reading-hint{margin:0 0 8px;font-size:11px}.help-section h3{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:10px 0 5px}.help-pairs{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;margin:0}.help-pairs>div{display:grid;grid-template-columns:4.8em minmax(0,1fr);gap:4px;align-items:start}.help-pairs dt{white-space:nowrap;font-family:'Hiragino Mincho ProN','Yu Mincho',serif;font-weight:600}.help-pairs dd{margin:0;font-size:11px}.help-coordinates{display:flex;align-items:flex-end;gap:12px;margin:10px 0 0;line-height:1.5}.help-digit-grid{display:grid;grid-template-columns:repeat(9,1.5em)}.help-digit{display:grid;grid-template-rows:repeat(2,1.5em);text-align:center;font-variant-numeric:tabular-nums}.help-ten{font-size:11px;white-space:nowrap}.help-footnote{border-top:1px solid var(--line);margin:12px 0 0;padding-top:8px;font-size:11px;color:var(--muted)}
+@media(max-height:650px){#notation-help-dialog{padding:10px}.help-section h3{margin:4px 0 3px}.help-pairs{gap:1px 8px}.help-footnote{margin-top:8px;padding-top:6px}}
+.notation-tap{font:inherit;color:inherit;border:0;background:transparent;margin:0;padding:0;line-height:inherit;letter-spacing:inherit;cursor:pointer}.kifu-label .notation-tap{writing-mode:vertical-rl;text-orientation:upright}.notation-tap:focus-visible{outline:2px solid #839650;outline-offset:3px}
+#reading-dialog{position:fixed;margin:0;transform:translate(-50%,-50%);max-width:358px;max-height:calc(100svh - 32px);overflow:auto;padding:14px 14px 28px;border:1px solid var(--line);border-radius:18px;background:var(--surface);color:var(--ink)}#reading-dialog::backdrop{background:#14291f66}.reading-close{display:block;width:44px;height:44px;margin:0 0 4px auto;border:0;background:none;font-size:26px}#reading-content{overflow-x:auto;overscroll-behavior-x:contain}.reading-table{width:100%;table-layout:fixed;border-collapse:collapse;text-align:center}.reading-table td{padding:5px 3px;vertical-align:top;overflow-wrap:normal}.reading-row-0{white-space:nowrap;font:28px/1.4 'Hiragino Mincho ProN','Yu Mincho',serif}.reading-row-1{font-size:14px}.reading-row-2{font-size:14px;color:var(--muted)}
+.manual-content .manual-copyright{border-top:1px solid var(--line);padding-top:20px;margin:0;text-align:center;font-size:12px;color:var(--muted)}
+.manual-content code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:1em}
+.page-body.book-page{container-type:size;overflow:hidden}
+.book-page .page-heading{margin:12px 0 16px}
+.book-page .board-progress{width:min(100%,max(100px,calc(100cqh - 240px)));margin:0 auto}
+.book-page .page-heading h1{font-size:clamp(16px,5vw,23px)}
+.page-body.book-page>.problem-dock{padding-top:12px;padding-bottom:16px}
+.page-body.question-page>.problem-dock{padding-top:8px;padding-bottom:16px}
+/* Shared notation geometry: all distances follow the width-derived type size. */
+.position-group,.position-group:first-child,.page-body>.position.solution>.position-group:first-child{padding-block:calc(var(--type-size)*.8)}
+.position-group>.kifu-label{padding-top:0}
+.fixed-problem-header{padding-top:0}
+.fixed-problem-header .question-title{margin:calc(var(--type-size)*.8) 0 var(--type-size)}
+.fixed-main-answer{padding-top:0}
+.answer-number-header .position-group{padding-top:calc(var(--type-size)*.8);padding-bottom:calc(var(--type-size)*.7)}
+.fixed-main-answer .position-group{padding-top:0}
+.compact-answer .fixed-problem-header .question-title{margin:4px 0}
+.compact-answer .fixed-problem-header .practical-source{padding:2px 0}
+.compact-answer .fixed-problem-header .practical-source p{margin:0}
+.compact-answer .solution .position-group,.compact-answer .page-body>.position.solution>.position-group:first-child{padding-block:calc(var(--type-size)*.2)}
+.compact-answer .solution-moves{row-gap:.25em}
+.compact-answer .solution .solution-moves .kifu-entry{gap:.15em}
+.phone:has(.compact-answer) .app-header{padding-block:2px}
+.page-body .solution .position-group,.page-body>.position.solution>.position-group:first-child,.compact-answer .page-body .solution .position-group,.compact-answer .page-body>.position.solution>.position-group:first-child{padding-block:calc(var(--type-size)*.6)}
+.page-body .solution-moves .move-number{display:none}
+.page-body .solution-moves .kifu-entry{min-height:0}
+.page-body .solution-moves{row-gap:0}
+.page-body.reading:not(.book-page){padding-top:0;padding-bottom:calc(var(--type-size)*.8)}
+.page-body.reading:not(.book-page)>.problem-dock{padding-top:calc(var(--type-size)*.8);padding-bottom:0}
+.page-body.reading>.problem-dock:has(.self-report){padding-top:var(--solution-row-height,calc(var(--type-size)*6))}
+#reading-content{overflow:visible}
+.reading-table{--reading-scale:1;table-layout:fixed}
+.reading-table td{padding:calc(6px * var(--reading-scale)) calc(3px * var(--reading-scale));overflow-wrap:normal}
+.reading-row-0{font-size:calc(28px * var(--reading-scale));white-space:nowrap}
+.reading-row-1{font-size:calc(14px * var(--reading-scale));white-space:nowrap}
+.reading-row-2{font-size:calc(13px * var(--reading-scale))}
+.practical-spine{background:linear-gradient(90deg,#d9aaa9,#f7e3e1 18%,#f3d7d5 80%,#d9aaa9);color:var(--ink);border-color:#c78e8d}.practical-spine button{color:inherit}.practical-source{font:13px/1.6 -apple-system,sans-serif;padding:12px 0;overflow-wrap:anywhere}.practical-source p{margin:5px 0}.practical-source a{color:inherit}
+.practical-bookline{display:flex;justify-content:space-between;align-items:baseline;gap:8px;width:100%}.practical-mate{white-space:nowrap;margin-left:.5em}.problem-heading{display:flex;align-items:center;gap:4px;min-width:0}.practical-info{display:grid;place-items:center;border:0;background:none;width:44px;height:44px;padding:10px;flex-shrink:0}.practical-info svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6}.practical-info .info-dot{fill:currentColor;stroke:none}#practical-info-dialog{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;width:min(358px,calc(100vw - 32px));max-height:80svh;overflow:auto;border:1px solid var(--line);border-radius:18px;padding:20px;color:var(--ink);background:var(--surface)}#practical-info-dialog::backdrop{background:#293c3366}.practical-info-top{display:flex;justify-content:space-between;align-items:center;gap:12px}.practical-info-top h2{font-size:18px;margin:0}.practical-info-top button{width:44px;height:44px;border:0;background:none;font-size:28px}#practical-info-content{font-size:14px;line-height:1.7;overflow-wrap:anywhere}
+.sample-hand{position:relative}.sample-stamp{position:absolute;left:8px;top:50%;transform:translateY(-50%) rotate(-16deg);border:3px double #b52828;border-radius:4px;color:#b52828;font:bold 24px/1.1 Georgia,serif;letter-spacing:.08em;padding:6px 8px;opacity:.48;pointer-events:none;z-index:2}.round-action:disabled{opacity:.3;cursor:default}.square:disabled{opacity:1;color:#c4c9bf;cursor:default}.sample-open{display:grid;place-items:center;width:44px;height:44px;margin-top:6px;padding:10px;border:0;background:transparent;color:var(--ink)}.sample-open svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#sample-dialog{width:min(390px,calc(100vw - 24px));max-height:calc(100svh - 32px);padding:18px;border:1px solid var(--line);border-radius:20px;background:var(--surface);color:var(--ink);overflow:auto}#sample-dialog::backdrop{background:#293c3366}.sample-top{display:flex;justify-content:space-between;align-items:center;gap:12px}.sample-top h2{font-size:15px;margin:0}.sample-close{border:0;background:none;font-size:28px;width:44px;height:44px}.sample-picker{display:flex;justify-content:center;gap:8px;padding:20px 0 4px}.sample-picker button{min-width:44px;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}.sample-picker button[aria-current]{background:var(--ink);color:var(--surface)}#sample-dialog h3.sample-title{font:24px 'Hiragino Mincho ProN',serif;margin:12px 0 20px}
+.shop-tabs{display:flex;border-bottom:1px solid var(--line);margin-bottom:4px}.shop-tabs button{flex:1;min-width:0;min-height:48px;padding:10px 4px;border:0;border-bottom:3px solid transparent;background:none;color:var(--muted);font-size:14px}.shop-tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--ink);font-weight:600}
+.donation-heading{display:flex;align-items:center;gap:16px}.donation-heading .denryu-seal{position:static;display:inline-block;flex-shrink:0;transform:rotate(-5deg)}
+.book-donation-dock{position:relative}.book-donation-dock>.denryu-seal{left:8px;bottom:20px;width:24px;height:30px;transform:rotate(-5deg)}
+.fixed-main-answer .context-changed{background:#f4e5ce;border-radius:3px}.context-active{color:#adb3ac}.context-active>.kifu-label{color:inherit}
+.fixed-main-answer .context-rechanged{background:#dfb58c}
+.solution-moves .kifu-entry{width:100%}
+.spine-title-block{grid-row:2;margin-top:20px;display:flex;flex-direction:column;align-items:center;gap:10px}.spine-title-block .spine-title{margin:0}.spine-title-block .denryu-seal{position:static;flex-shrink:0;width:24px;height:30px;transform:rotate(-5deg)}
+.spine-open{position:relative}.denryu-seal{position:absolute;bottom:65px;left:50%;width:34px;height:42px;transform:translateX(-50%) rotate(-5deg);color:#b52e29;pointer-events:none}.denryu-seal svg{display:block;width:100%;height:100%;overflow:visible}.practical-mini-cover{background:#f3d7d5;border-color:#c78e8d}.mini-cover{position:relative}.mini-cover .denryu-seal{bottom:7px;left:8px;width:24px;height:30px;transform:rotate(-5deg)}
+
+.phone{border:0;border-radius:16px;width:min(430px,100%);height:calc(100svh - 32px);padding:0 18px 12px}
+.trial-bar{display:flex;justify-content:space-between;gap:12px;flex-shrink:0;padding:12px 0 4px;color:var(--muted);font-size:12px}
+.trial-bar a{color:var(--ink);text-underline-offset:3px}
+@media(max-width:430px){.phone{height:100svh;margin:0;border-radius:0;padding:env(safe-area-inset-top,0px) 16px max(8px,env(safe-area-inset-bottom,0px))}}
+</style><link rel="icon" type="image/png" href="../img/icon.png"></head><body><main class="phone" aria-label="心眼将棋"><nav class="trial-bar"><span id="trial-label">Webお試し版</span><a id="app-page" href="../">アプリ紹介</a></nav><header class="app-header" aria-label="アプリ名"><button id="notation-help-open" class="header-help" hidden aria-haspopup="dialog" aria-controls="notation-help-dialog">HELP</button><p>心眼将棋</p><select id="language" class="language-select" aria-label="言語 / Language"><option value="ja" lang="ja">JP</option><option value="en" lang="en">EN</option></select></header><div id="screen"></div></main>
+
+<dialog id="practical-info-dialog" aria-labelledby="practical-info-title"><div class="practical-info-top"><h2 id="practical-info-title">対局情報</h2><button id="practical-info-close" aria-label="閉じる / Close" autofocus>×</button></div><div id="practical-info-content"></div></dialog>
+<dialog id="reading-dialog" aria-label="符号の読み方 / Notation reading"><button class="reading-close" aria-label="閉じる / Close" autofocus>×</button><div id="reading-content"></div></dialog>
+<dialog id="notation-help-dialog" lang="en" aria-labelledby="notation-help-title"><div class="help-top"><h2 id="notation-help-title">Japanese notation</h2><button id="notation-help-close" aria-label="Close HELP" autofocus>×</button></div><div id="notation-help-content"></div></dialog>
+<dialog id="sample-dialog" aria-labelledby="sample-book-title"></dialog>
+<dialog id="purchase-dialog" aria-labelledby="purchase-title"><h2 id="purchase-title">本を追加</h2><p>本の追加はアプリ版のみで提供しています</p><button id="purchase-cancel" autofocus>閉じる</button></dialog>
+<link rel="stylesheet" href="denryu-reader.css"><script src="denryu-book.js"></script><script src="denryu-first-book.js"></script><script src="denryu-books.js"></script><script src="denryu-reader.js"></script><script src="design-books.js"></script><script src="jissen-books.js"></script><script src="localization.js"></script><script>
+const priceRegion={value:'JP'};
+const escapeHTML=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// Language preference is independent of purchases and progress.
+const languageSelect=document.querySelector('#language');
+try{const savedLanguage=new URLSearchParams(location.search).get('lang')||localStorage.getItem('tsume-web-trial-language-v1');languageSelect.value=['ja','en'].includes(savedLanguage)?savedLanguage:'ja';}catch{languageSelect.value='ja';}
+languageSelect.addEventListener('change',()=>{
+ const body=document.querySelector('.page-body'),scroll=body?.scrollTop||0;
+ try{localStorage.setItem('tsume-web-trial-language-v1',languageSelect.value);}catch{}
+ showScreen(currentScreen);const updated=document.querySelector('.page-body');if(updated)updated.scrollTop=scroll;
+});
+const chromeOriginals=new Map();
+function localizeChrome(){
+ document.querySelector('#trial-label').textContent=uiText('Webお試し版');
+ const link=document.querySelector('#app-page');link.textContent=uiText('アプリ紹介');link.href=languageSelect.value==='en'?'../en.html':'../';
+
+ document.querySelector('#notation-help-open').hidden=languageSelect.value==='ja';
+ if(languageSelect.value==='ja'&&document.querySelector('#reading-dialog').open)document.querySelector('#reading-dialog').close();
+ if(languageSelect.value==='ja'&&document.querySelector('#notation-help-dialog').open)document.querySelector('#notation-help-dialog').close();
+ if(document.documentElement)document.documentElement.lang=languageSelect.value;
+ document.title=languageSelect.value==='en'?'Mind\'s Eye Shogi — Web trial':'心眼将棋 — Webお試し版';
+ document.querySelector('.app-header p').textContent=languageSelect.value==='en'?'Mind\'s Eye Shogi':'心眼将棋';
+ document.querySelector('.phone').setAttribute('aria-label',document.querySelector('.app-header p').textContent);
+ for(const selector of ['#purchase-dialog','#scenario','.design-tools label','.design-tools > p']){
+  const el=document.querySelector(selector);if(!el)continue;
+  // Never replace dialog controls: event listeners and an open purchase must survive.
+  if(selector==='#purchase-dialog'){
+   if(!el.querySelectorAll)continue;
+   for(const node of el.querySelectorAll('p,button')){
+    if(!chromeOriginals.has(node))chromeOriginals.set(node,node.innerHTML);
+    node.innerHTML=uiMarkup('<span>'+chromeOriginals.get(node)+'</span>').slice(6,-7);
+   }
+  }else if(selector==='#scenario'){
+   if(!el.options)continue;
+   for(const option of el.options){if(!chromeOriginals.has(option))chromeOriginals.set(option,option.textContent);option.textContent=uiText(chromeOriginals.get(option));}
+  }else{if(!chromeOriginals.has(el))chromeOriginals.set(el,el.textContent);el.textContent=uiText(chromeOriginals.get(el));}
+ }
+ if(purchaseId)document.querySelector('#purchase-title').textContent=uiText(BOOKS.find(b=>b.id===purchaseId).title);
+}
+
+// Printed notation follows the vertical move columns in the Shogi Yearbook sample.
+// Each notation stays intact; columns run right-to-left, then continue in the next band.
+function handNotation(item){
+ const value=String(item).normalize('NFKC');
+ const match=value.match(/^(.+?)([0-9]+)枚$/);
+ if(!match)return item;
+ const count=Number(match[2]),digits='〇一二三四五六七八九';
+ const suffix=count===1?'':count<10?digits[count]:count<20?'十'+(count%10?digits[count%10]:''):String(count).replace(/[0-9]/g,d=>String.fromCharCode(0xff10+Number(d)));
+ return match[1]+suffix;
+}
+function notationContent(text,className=''){
+ const value=text.replaceAll('龍','竜');
+ if(languageSelect.value==='ja')return '<span class="'+className+'">'+escapeHTML(value)+'</span>';
+ return '<button class="notation-tap '+className+'" data-reading="'+escapeHTML(value)+'" aria-haspopup="dialog">'+escapeHTML(value)+'</button>';
+}
+function verticalEntry(text,className){return '<span class="kifu-entry">'+notationContent(text,className)+'</span>';}
+
+function notationGroup(label,content,count,{ordered=false}={}){
+ const tag=ordered?'ol':'div',extra=ordered?' solution-moves':'';
+ const labelContent=(['後手番','後手持駒','先手番','先手持駒','玉方','攻め方','持ち駒','解答'].includes(label)||label.startsWith('変化'))?notationContent(label):escapeHTML(label);
+ return '<section class="position-group" style="--rows:'+Math.ceil(count/10)+'" aria-label="'+escapeHTML(label)+'"><h3 class="kifu-label">'+labelContent+'</h3><'+tag+' class="kifu'+extra+'">'+content+'</'+tag+'></section>';
+}
+function positionHTML(){
+ let groups=[['玉方',problem.defender,'piece-position'],['攻め方',problem.attacker,'piece-position'],['持ち駒',problem.hand.map(handNotation),'hand-piece']];
+ if(problem.source){const white=problem.source.attacker==='w';groups=[['後手番',white?problem.attacker:problem.defender,'piece-position'],['後手持駒',(white?problem.hand:problem.defenderHand).map(handNotation),'hand-piece'],['先手番',white?problem.defender:problem.attacker,'piece-position'],['先手持駒',(white?problem.defenderHand:problem.hand).map(handNotation),'hand-piece']];}
+ const dense=problem.defender.length+problem.attacker.length>30?' dense':'';
+ return (sampleSession?practicalSourceHTML():'')+'<div class="position'+dense+'" aria-label="駒の配置">'+groups.map(([label,values,cls])=>{
+ const items=values.length?values:['なし'];
+ const group=notationGroup(label,items.map(value=>verticalEntry(value,cls)).join(''),items.length);
+ const stampHere=sampleSession&&label===(problem.source?(problem.source.attacker==='w'?'後手持駒':'先手持駒'):'持ち駒');
+ return stampHere?group.replace('class="position-group"','class="position-group sample-hand"').replace('</section>','<span class="sample-stamp">SAMPLE</span></section>'):group;
+ }).join('')+'</div>';
+}
+function fitPositionColumns(){
+ fitDenryuCover();
+ document.querySelector('#screen').classList.toggle('compact-answer',currentScreen==='answer'&&solutionSlots()>22);
+ const pinned=document.querySelector('.fixed-problem-header .fixed-main-answer');
+ if(pinned)pinned.style.height='';
+ const solution=document.querySelector('.position');
+ if(solution&&solution.getBoundingClientRect){
+  const width=solution.getBoundingClientRect().width;
+  // Eleven move columns (1.38em each), label (1.5em), and gap (.65em).
+  if(width){
+   let pixels=width/(11*1.38+1.5+.65);
+   if(pinned&&solutionSlots()>11){
+    const header=pinned.parentElement,screen=document.querySelector('#screen'),footer=document.querySelector('.app-footer');
+    const available=screen.clientHeight-(header.getBoundingClientRect().height-pinned.getBoundingClientRect().height)-(footer?.getBoundingClientRect().height||0);
+    pixels=Math.min(pixels,Math.max(12,available*.60/(Math.ceil(solutionSlots()/11)*7.5)));
+   }
+   const size=pixels+'px';document.querySelector('#screen').style.setProperty('--type-size',size);document.querySelectorAll('.position,.answer-number-header').forEach(el=>el.style.setProperty('--type-size',size));
+  }
+ }
+ const solutionPitch=(document.querySelector('.solution-moves')?.getBoundingClientRect().width||0)/11;
+ document.querySelectorAll('.position-group > .kifu').forEach(kifu=>{
+  if(!kifu.getBoundingClientRect)return;
+  if(kifu.classList.contains('solution-moves')){
+   kifu.style.gridAutoColumns=solutionPitch+'px';
+   kifu.style.setProperty('--rows',Math.ceil(solutionSlots()/11));
+   kifu.style.gridTemplateRows='';return;
+  }
+  const width=kifu.getBoundingClientRect().width;
+  const entry=kifu.querySelector('.kifu-entry');
+  if(!entry||!width)return;
+  const pitch=entry.getBoundingClientRect().width;
+  const columns=Math.max(1,Math.floor((width+.01)/pitch));
+  kifu.style.setProperty('--rows',Math.ceil(kifu.children.length/columns));
+ });
+ const solutions=[...document.querySelectorAll('.solution-moves')];
+ if(solutions.length){
+  const rows=Math.ceil(solutionSlots()/11);
+  const heights=Array.from({length:rows},(_,row)=>Math.max(...solutions.flatMap(k=>[...k.children].filter((_,i)=>i%rows===row).map(e=>e.getBoundingClientRect().height))));
+  document.querySelector('#screen').style.setProperty('--solution-row-height',Math.max(...heights)+'px');
+  const layouts=solutions.map(k=>{
+   if(k.closest('.fixed-main-answer'))return heights;
+   const local=Array.from({length:rows},(_,row)=>Math.max(0,...[...k.children].filter((e,i)=>i%rows===row&&e.querySelector('.move-symbol')).map(e=>e.getBoundingClientRect().height)));
+   const last=local.findLastIndex(h=>h>0),gap=parseFloat(getComputedStyle(k).fontSize)*.6;
+   return local.map((h,i)=>h+(h>0&&i<last?gap:0));
+  });
+  solutions.forEach((k,i)=>k.style.gridTemplateRows=layouts[i].map(h=>h+'px').join(' '));
+ }
+ if(pinned)pinned.style.height=pinned.getBoundingClientRect().height+'px';
+}
+function solutionSlots(){return Math.max(problem.solution.length,...problem.variations.map(v=>v.start-1+v.moves.length));}
+function solutionHTML(moves=problem.solution,start=1,label='解答',showNumbers=label==='解答'){
+ const offset=Array.from({length:start-1},()=>'<li class="kifu-entry" aria-hidden="true"></li>').join('');
+ const entries=moves.map((move,index)=>{
+  const number=start+index,side=((number%2===1)!==(problem.source?.attacker==='w'))?'☗':'☖';
+  return '<li class="kifu-entry" aria-label="'+number+'手目"><span class="move-number"'+(showNumbers?'':' aria-hidden="true" style="visibility:hidden"')+'>'+number+'</span>'+notationContent(side+move,'move-symbol')+'</li>';
+ }).join('');
+ const tail=Array.from({length:Math.max(0,solutionSlots()-(start-1+moves.length))},()=>'<li class="kifu-entry" aria-hidden="true"></li>').join('');
+ return notationGroup(label,offset+entries+tail,solutionSlots(),{ordered:true});
+}
+function bindSolutionContext(){
+ const fixed=document.querySelector('.fixed-problem-header .fixed-main-answer');
+ const body=document.querySelector('.page-body');
+ const groups=[...document.querySelectorAll('[aria-label="変化手順"]>.position-group')];
+ if(!fixed||!groups.length)return;
+ const original=fixed.innerHTML;
+ fixed.style.height=fixed.getBoundingClientRect().height+'px';
+ let previous=problem.solution;
+ const lines=problem.variations.map(v=>previous=v.fullMoves||[...previous.slice(0,v.start-1),...v.moves]);
+ let active=-1,queued=false;
+ function update(){
+  queued=false;if(!fixed.isConnected)return;
+  const top=body.getBoundingClientRect().top;
+  let low=0,high=groups.length;
+  while(low<high){const mid=(low+high)>>1;if(groups[mid].getBoundingClientRect().top<=top+1)low=mid+1;else high=mid;}
+  const index=body.scrollTop<=1?-1:low-1;
+  if(index===active)return;
+  if(active>=0)groups[active].classList.remove('context-active');
+  active=index;fixed.dataset.contextIndex=index;
+  if(index<0){fixed.innerHTML=original;return;}
+  const label=groups[index].getAttribute('aria-label'),line=lines[index];
+  const layout=fixed.querySelector('.solution-moves').style.cssText;
+  fixed.innerHTML=uiMarkup(solutionHTML(line,1,label,true));
+  const moves=fixed.querySelector('.solution-moves');moves.style.cssText=layout;
+  const prior=index>0?lines[index-1]:problem.solution;
+  const hasInherited=line.some((move,i)=>move!==problem.solution[i]&&move===prior[i]);
+  [...moves.children].forEach((cell,i)=>{
+   if(line[i]&&line[i]!==problem.solution[i]){
+    cell.classList.add('context-changed');
+    if(hasInherited&&prior[i]&&prior[i]!==problem.solution[i]&&line[i]!==prior[i])cell.classList.add('context-rechanged');
+   }
+  });
+  groups[index].classList.add('context-active');
+ }
+ body.addEventListener('scroll',()=>{if(!queued){queued=true;requestAnimationFrame(update);}},{passive:true});
+ update();
+}
+const STORAGE_KEY='tsume-web-trial-progress-v1';
+function problemLabel(index){return '１２３４５６７８９'[Math.floor(index/9)]+'一二三四五六七八九'[index%9];}
+function freshBook(){return {round:0,marks:Array(81).fill(null),last:0,history:[],completedAt:null};}
+function loadState(){
+ let value;try{value=JSON.parse(localStorage.getItem(STORAGE_KEY));}catch{}
+ const state={owned:['m3-1','denryu-1'],archived:[],selected:'m3-1',books:{...value?.books}};
+ state.roundVersion=1;
+ if(value?.roundVersion!==1)for(const b of Object.values(state.books)){b.round=Math.max(0,(Number(b.round)||1)-1);if(Array.isArray(b.history))b.history=b.history.map(h=>({...h,round:Math.max(0,(Number(h.round)||1)-1)}));}
+ state.practicalPurchases=Array.isArray(value?.practicalPurchases)?value.practicalPurchases.filter(id=>BOOKS.some(b=>b.id===id&&b.series==='jissen')):[];
+ // Web ownership is limited to the two free books.
+ state.owned=['m3-1','denryu-1'];
+ state.archived=Array.isArray(value?.archived)?[...new Set(value.archived.filter(id=>id==='manual'||DENRYU_BOOKS.some(b=>b.id===id)||state.owned.includes(id)))]:[];
+ state.selectedKind=value?.selectedKind==='denryu'?'denryu':'tsume';
+ state.denryuBookId=DENRYU_BOOKS.some(b=>b.id===value?.denryuBookId)?value.denryuBookId:DENRYU_BOOK.id;
+ state.denryuBooks={};for(const book of DENRYU_BOOKS.filter(b=>b.id!==DENRYU_BOOK.id)){const old=value?.denryuBooks?.[book.id];state.denryuBooks[book.id]={read:Array.isArray(old?.read)?old.read.filter(id=>book.games.some(g=>g.id===id)):[],scroll:{},last:old?.last||null};}
+ const oldReader=value?.denryu;state.denryu={read:Array.isArray(oldReader?.read)?oldReader.read.filter(id=>DENRYU_BOOK.games.some(g=>g.id===id)):[],scroll:{},last:oldReader?.last||null};
+ const migrated=new Set(value?.migratedLevelMates||(value?.levelVersion===2?[3]:[]));
+ const migratingMates=new Set([...new Set(BOOKS.map(b=>b.mate))].filter(m=>[1,2,3].every(v=>BOOKS.some(b=>b.id===`m${m}-${v}`))));
+ const levelMarks=new Map();
+ for(const info of BOOKS.filter(b=>migratingMates.has(b.mate))){const old=value?.books?.[info.id],ids=old?.questionIds||info.legacyQuestionOrder||[];ids.forEach((rid,i)=>{if(['green','red'].includes(old?.marks?.[i]))levelMarks.set(rid,old.marks[i]);});}
+ const idsToLoad=[...new Set([...state.owned.filter(id=>BOOKS.some(b=>b.id===id)),...BOOKS.filter(b=>migratingMates.has(b.mate)&&b.questions.length).map(b=>b.id),...Object.keys(value?.books||{}).filter(id=>BOOKS.some(b=>b.id===id&&b.questions.length))])];
+ for(const id of idsToLoad){const old=value?.books?.[id];const b=freshBook();if(old){b.round=Number.isInteger(old.round)&&old.round>=0?old.round:0;b.last=Math.max(0,Math.min(80,Number(old.last)||0));b.marks=Array.from({length:81},(_,i)=>['green','red'].includes(old.marks?.[i])?old.marks[i]:null);b.history=Array.isArray(old.history)?old.history:[];b.completedAt=old.completedAt||null;}const info=BOOKS.find(book=>book.id===id),ids=info.questions.map(q=>q.recordId);
+ if(old){const previous=old.questionIds||info.legacyQuestionOrder;
+  if(Array.isArray(previous)){const marks=b.marks,lastId=previous[b.last];b.marks=ids.map(recordId=>{const index=previous.indexOf(recordId);return index<0?null:marks[index];});b.last=Math.max(0,ids.indexOf(lastId));}
+ }
+ if(migratingMates.has(info.mate))b.marks=ids.map(rid=>levelMarks.get(rid)||null);
+ if(b.marks.some(mark=>mark!=='green'))b.completedAt=null;
+ b.questionIds=ids;state.books[id]=b;}
+ state.levelVersion=2;state.migratedLevelMates=[...new Set([...migrated,...migratingMates])];
+ if(BOOKS.some(b=>b.id===value?.selected)&&state.owned.includes(value?.selected))state.selected=value.selected;
+ return state;
+}
+let state=loadState(),currentScreen='shelf',problemIndex=0,problem=BOOKS[0].questions[0],purchaseId=null,notice='';
+const SAMPLE_INDICES=[10,30,50,70];
+let sampleSession=null;
+let shopTab='tsume';
+const SHOP_TABS=[['tsume','詰将棋'],['practical','実戦詰'],['kifu','棋譜']];
+save();
+function save(){if(sampleSession)return;for(const [id,b] of Object.entries(state.books)){const info=BOOKS.find(info=>info.id===id);if(info)b.questionIds=info.questions.map(q=>q.recordId);}try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state));}catch{notice='進捗を保存できません。この画面を閉じると失われます。';}}
+function book(){return BOOKS.find(b=>b.id===(sampleSession?.id||state.selected));}
+function progress(){return sampleSession?sampleSession.progress:state.books[state.selected];}
+function counts(b=progress()){const green=b.marks.filter(x=>x==='green').length,red=b.marks.filter(x=>x==='red').length;return {green,red,white:81-green-red};}
+function phase(b=progress()){const c=counts(b);return c.green===81?'complete':c.white===0?'review':'first';}
+function goal(b=progress()){const c=counts(b);return c.green===81?b.round+'周目クリア':c.white===0?'赤を緑に · 残り'+c.red+'問':'まず81問を一通り · '+(81-c.white)+'/81';}
+function button(text,action,cls='',extra=''){if(languageSelect.value==='en')text=text==='解答'?'Answer':text==='出題'?'Puzzle':text;return '<button class="'+cls+'" data-action="'+action+'" '+extra+'>'+text+'</button>';}
+function grid(id,{interactive=true,small=false}={}){
+ const b=sampleSession&&sampleSession.id===id?progress():state.books[id];
+ const files='<div class="board-files" aria-hidden="true">'+[9,8,7,6,5,4,3,2,1].map(n=>'<span>'+n+'</span>').join('')+'</div>';
+ const ranks='<div class="board-ranks" aria-hidden="true">'+'一二三四五六七八九'.split('').map(n=>'<span>'+n+'</span>').join('')+'</div>';
+ const cells=b.marks.map((mark,i)=>interactive?'<button class="square '+(mark||'white')+'" data-open="'+id+'" data-index="'+i+'" '+(sampleSession&&!SAMPLE_INDICES.includes(i)?'disabled ':'')+'aria-label="問題 '+problemLabel(i)+' '+({green:'正解',red:'不正解'}[mark]||'未回答')+'">'+problemLabel(i)+'</button>':'<span class="square '+(mark||'white')+'">'+problemLabel(i)+'</span>').join('');
+ return '<div class="board-progress">'+files+'<div class="cover-grid '+(small?'small':'')+'" aria-label="81問の進捗">'+cells+'</div><div class="board-stars" aria-hidden="true"><i></i><i></i><i></i><i></i></div>'+ranks+'</div>';
+}
+function legend(b){const c=counts(b);return '<div class="legend"><span><i class="green"></i>正解 '+c.green+'</span><span><i class="red"></i>不正解 '+c.red+'</span><span><i class="white"></i>未回答 '+c.white+'</span></div>';}
+function transferButton(id){
+ const archived=state.archived.includes(id),label=uiText(archived?'復帰':'アーカイブ');
+ const arrow=archived?'M12 14V3m-4 4 4-4 4 4':'M12 3v11m-4-4 4 4 4-4';
+ return '<button class="spine-transfer" data-transfer="'+id+'" aria-label="'+label+'" title="'+label+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10H2v11h20V10h-2M2 16h5l2 2h6l2-2h5"/><path d="'+arrow+'"/></svg></button>';
+}
+function denryuSeal(){return '<span class="denryu-seal" role="img" aria-label="'+(languageSelect.value==='en'?'Denryu-sen donation mark':'電竜・寄付対象')+'"><svg viewBox="0 0 40 50" aria-hidden="true"><path d="M3 2.5 37 3 37.5 47 2.5 47.5Z" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linejoin="miter"/><g fill="currentColor" font-family="Hiragino Mincho ProN,Yu Mincho,serif" font-weight="900" font-size="22" text-anchor="middle"><text x="20" y="23" textLength="28" lengthAdjust="spacingAndGlyphs">電</text><text x="20" y="44" textLength="28" lengthAdjust="spacingAndGlyphs">竜</text></g></svg></span>';}
+function spine(id){const info=BOOKS.find(b=>b.id===id),b=state.books[id],practical=info.series==='jissen';const tsumeTitle=languageSelect.value==='en'?uiText(info.mate+'手詰め'):(info.mate>=10?'<span class="spine-digits">'+info.mate+'</span>':info.mate)+'手詰め';return '<article class="book-spine has-actions'+(practical?' practical-spine':'')+'"><button class="spine-open" data-book="'+id+'" aria-label="'+info.title+'を開く">'+roundBadge(b.round)+(practical?'<span class="spine-title-block"><span class="spine-title">実戦詰め</span></span>':'<span class="spine-title">'+tsumeTitle+'</span>')+(practical&&info.theme?'<span class="spine-league">'+escapeHTML(info.theme)+'</span>':'')+'<span class="spine-edition">'+info.title.split('　').at(-1)+'</span></button>'+transferButton(id)+'</article>';}
+function practicalSourceHTML(){const s=problem.source;if(!s)return '';const en=languageSelect.value==='en';return '<div class="practical-source"><p>'+(en?(s.attacker==='b'?'☗ First':'☖ Second')+' player to move.':(s.attacker==='b'?'☗先手番':'☖後手番'))+'<span class="practical-mate">'+(en?'Mate in '+problem.mate:problem.mate+'手詰め')+'</span></p></div>';}
+function practicalInfoButton(){return problem.source?'<button class="practical-info" data-action="practical-info" aria-label="'+(languageSelect.value==='en'?'Game information':'対局情報')+'" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 10v7"/><circle cx="12" cy="7" r=".7" class="info-dot"/></svg></button>':'';}
+function openPracticalInfo(){const s=problem.source;if(!s)return;const en=languageSelect.value==='en',dialog=document.querySelector('#practical-info-dialog');document.querySelector('#practical-info-title').textContent=en?'Game information':'対局情報';document.querySelector('#practical-info-content').innerHTML='<p>'+escapeHTML(s.title)+'</p><p>'+(en?'☗ First player: ':'☗先手：')+escapeHTML(s.black)+'<br>'+(en?'☖ Second player: ':'☖後手：')+escapeHTML(s.white)+'</p><p>'+escapeHTML(s.date)+'</p><p>'+(en?'After move '+s.ply+' ':s.ply+'手目')+(s.attacker==='b'?'☖':'☗')+escapeHTML(s.lastMove)+(en?'.':'まで。')+'</p>';dialog.showModal();}
+
+
+function shelfHTML(){
+ const owned=BOOKS.filter(b=>state.owned.includes(b.id)).sort((a,b)=>Number(a.series==='jissen')-Number(b.series==='jissen')||a.mate-b.mate||a.volume-b.volume);
+ const archived=owned.filter(b=>state.archived.includes(b.id));
+ const manualArchived=state.archived.includes('manual');
+ return heading('本棚')+'<div class="bookshelf" id="active-shelf">'+(manualArchived?'':manualSpine())+owned.filter(b=>!state.archived.includes(b.id)).map(b=>spine(b.id)).join('')+DENRYU_BOOKS.filter(b=>state.owned.includes(b.id)&&!state.archived.includes(b.id)).map(denryuSpine).join('')+'<button class="add-spine" data-action="shop" aria-label="本を追加"><span class="spine-plus" aria-hidden="true">＋</span><span class="spine-title">本を追加</span></button></div><h2 class="archive-heading" id="archive-title">書庫</h2><div class="bookshelf" id="archive-shelf" aria-labelledby="archive-title">'+(manualArchived||archived.length||DENRYU_BOOKS.some(b=>state.archived.includes(b.id))?(manualArchived?manualSpine():'')+archived.map(b=>spine(b.id)).join('')+DENRYU_BOOKS.filter(b=>state.owned.includes(b.id)&&state.archived.includes(b.id)).map(denryuSpine).join(''):'<p class="archive-empty">書庫に本はありません。</p>')+'</div>';
+}
+function transferBook(id){
+ if(id!=='manual'&&!DENRYU_BOOKS.some(b=>b.id===id)&&!state.owned.includes(id))return;
+ const scroll=document.querySelector('.page-body').scrollTop;
+ state.archived=state.archived.includes(id)?state.archived.filter(value=>value!==id):[...state.archived,id];
+ notice='';save();showScreen('shelf');
+ document.querySelector('.page-body').scrollTop=scroll;
+ document.querySelector('[data-transfer="'+id+'"]')?.focus({preventScroll:true});
+}
+function roundBadge(round){if(round<=0)return '';const tone=round===1?'bronze':round===2?'silver':'gold';return '<span class="round-badge '+tone+'">'+round+'周目</span>';}
+function heading(title,sub='',round=null){return '<header class="page-heading '+(round?'has-round':'')+'"><h1 id="screen-title" tabindex="-1">'+title+'</h1>'+(round?roundBadge(round):'')+(sub?'<p>'+sub+'</p>':'')+'</header>';}
+function manualSpine(){return '<article class="book-spine manual-spine has-actions"><button class="spine-open" data-action="manual" aria-label="説明書を開く"><span class="spine-title">説明書</span></button>'+transferButton('manual')+'</article>';}
+function manualHTML(){if(languageSelect.value==='en')return englishManual();return `<article class="manual-content" aria-labelledby="manual-topic">
+<h2 id="manual-topic">心眼将棋とは</h2>
+<p>符号を読んで、盤面を脳内に再現する力を身につけるためのアプリです。詰将棋も棋譜も、盤面図を使わず、すべて符号で表しています。</p>
+<h2 class="manual-next-topic">詰将棋の使い方</h2>
+<section><h3>本を開く</h3>
+<p>本棚から本を選び、9×9のマスを押すと問題が開きます。「続き」は最初の白いマスから、白がなければ最初の赤いマスから始まります。</p>
+<p>問題は１一→１二→…→１九→２一の順です。Webお試し版では3手詰め初級と電竜戦第一回を無料で利用できます。有料の問題集は4問を立ち読みできます。本の追加はアプリ版で提供しています。</p>
+</section>
+<section><h3>問題を解く</h3>
+<p>玉方・攻め方・持ち駒を読み、頭の中で盤面を組み立てます。「２三銀」は２筋三段の銀。持ち駒は攻め方のものです。</p>
+<p>手順を考えたら「解答」を押します。通常の詰将棋では☗は攻め方、☖は玉方。変化は直前の手順と共通する冒頭を省略しています。「出題」で問題に戻れます。</p>
+</section>
+<section><h3>自分で採点する</h3>
+<p>解答ページの「○ 正解」「× 不正解」を選ぶと、結果を保存して次の問題へ進みます。マスは正解が緑、不正解が赤、未回答が白です。「クリア」は採点を取り消して白に戻します。</p>
+</section>
+<section><h3>一周をクリアする</h3>
+<p>まずは81問を一通り。白いマスがなくなったら「次の赤いマス」で解き直します。すべて緑になると、その周回はクリアです。</p>
+<p>開始時は0周目で、バッジは表示しません。「1周目を始める」などのボタンを押すと、全マスが白に戻ります。周回バッジは1周目がブロンズ、2周目がシルバー、3周目以降がゴールドです。</p>
+</section>
+<section><h3>画面を移動する</h3>
+<p>下の「本棚」で本を選び直し、「この本」で81マスに戻れます。「前の問題」「次の問題」で問題を移動できます。</p>
+</section>
+<h2 class="manual-next-topic">符号の読み方</h2>
+<section><h3>移動先・駒・動かし方</h3>
+<div class="notation-guide">
+<p>上：前へ進む。斜め前への移動も含みます。</p>
+<p>引：後ろへ下がる。斜め後ろへの移動も含みます。</p>
+<p>寄：同じ段を横へ動く。</p>
+<p>右・左：右側・左側の駒を動かす。</p>
+<p>直：移動先のすぐ後ろの駒を、まっすぐ前へ動かす。</p>
+<p>成・不成：成る／成れる場所への移動で、成らない。</p>
+<p>打：持ち駒を打つ。盤上の駒の移動と区別できるときは省略します。</p>
+<p>同：直前の手と同じ場所へ動く。</p>
+</div>
+</section>
+<h2 class="manual-next-topic">詰将棋の採用ルール</h2>
+<section><h3>基本</h3>
+<ul>
+<li>攻め方は毎手王手をかけ、玉方は王手を外します。玉方のどの応手にも詰みが必要です。</li>
+<li>玉方は最も長く逃げる手を選びます。盤上と攻め方の持ち駒以外の駒は、玉を除き、玉方が使えます。</li>
+<li>二歩・打ち歩詰めなど、通常の将棋の禁手は指せません。</li>
+<li>無駄合いはしません。王手駒で取られると詰む、または再び合駒以外に防ぐ手がない合駒は、取り方にかかわらず枝全体を省きます。</li>
+</ul>
+</section>
+<section><h3>解答と変化</h3>
+<ul>
+<li>同じ手数なら、攻め方の持ち駒が余らない手順を主解答にします。短く詰む変化や、同手数で駒が余る変化は認めます。</li>
+<li>同手数・駒余りなしの変化は、最後の2手で分かれる場合は認め、それ以前に分かれる問題は採用しません。</li>
+<li>主解答より長く、駒が余る変化がある問題は採用しません。</li>
+<li>攻め方の初手や途中に別の詰む手順があれば、長手数でも余詰として不採用にします。3手詰め以上では最後の一手だけが複数ある場合は認めます。1手詰めは正解が一つの問題を採用します。</li>
+</ul>
+</section>
+<h2 class="manual-next-topic">実戦詰め</h2>
+<p>電竜戦の棋譜から、囲いの名残がある詰みの局面を収録しています。一冊81問で、上級・達人級があります。</p>
+<p>実際の対局の局面から詰みを考えます。出典、何手目までの局面か、自分が先手か後手かを問題に表示します。駒の配置と双方の持ち駒は実戦のままです。</p>
+<p>王手を続け、相手のどの応手にも詰ませられれば正解です。解答以外の詰め方や駒余りも認めます。</p>
+<h2 class="manual-next-topic">詰将棋の問題と本の作成方法</h2>
+<section><h3>出典</h3>
+<p>やねうら王公式が配布した<a href="https://yaneuraou.yaneu.com/2020/12/25/christmas-present/" target="_blank" rel="noopener noreferrer">500万問の局面データ</a>を使用しています。自己対局から抽出された、3・5・7・9・11手の各100万問です。</p>
+<p>元データは、配布元が著作権を主張せず、自由に利用できるものとして公開しています。</p>
+</section>
+<section><h3>無駄駒を省く</h3>
+<p>元データは対局中の局面なので、玉を詰ませることに関係のない駒も残っています。なので、取り除いても詰みが成立する駒を省き、詰みに必要な配置に絞ります。</p>
+<p>駒を1枚省くたびに解き直し、最短の詰み手数が変わらないことを確認します。省いた駒は、玉を除き、成りを戻して玉方の持ち駒に移します。</p>
+</section>
+<section><h3>問題を選ぶ</h3>
+<p>ルールに整合しない問題、余詰や不備のある問題、検査で結論が出ない候補を除きます。</p>
+</section>
+<section><h3>解答を整える</h3>
+<p>玉方の応手と詰む最終手を確認します。無駄合いは枝全体を省き、同じ手順で詰む合駒をまとめます。</p>
+</section>
+<section><h3>1手詰めを作る</h3>
+<p>長い手数の問題で不採用になったものを最後の一手前まで進め、1手詰めを作ります。正解が一つで、考える候補が複数あることを確認し、不要な駒や類似する問題を除きます。</p>
+</section>
+<section>
+<h3>3冊にまとめる</h3>
+<p>手数ごとに243問作成します。それを難易度順に並べ、初級・中級・上級の3冊に81問ずつ分けます。</p>
+</section>
+<section><h2>棋譜</h2>
+<p>電竜戦の決勝リーグの棋譜を収録しています。第一回は無料で提供します。電竜戦の第二回から第六回は、同じ対戦相手との二局を「一本目」「二本目」に分けています。</p>
+<p>表紙の対戦マスを押すと棋譜が開きます。「読了」でリーグ表に勝敗が表示され、「クリア」で未読に戻ります。不戦勝の対戦は、開くと結果を確認できます。</p>
+<p>出典：<a href="https://denryu-sen.jp/denryusen/dr6_production/dr1_live.php" target="_blank" rel="noopener noreferrer">電竜戦公式棋譜</a></p>
+<p>電竜戦の棋譜は、主催者が基本的に自由な利用を認めています。利用条件は、<a href="https://denryu-sen.jp/p/kifuuse/" target="_blank" rel="noopener noreferrer">公式の棋譜利用ページ</a>上部の「⇒登録フォーム」を押すと表示される「Ｑ．棋譜利用の条件は何ですか？」で確認できます。</p>
+</section>
+<section><h2 class="donation-heading">寄付${denryuSeal()}</h2>
+<p>電竜戦は、将棋AIが競い合う大会です。心眼将棋は、大会の開催や普及活動を通じてAIの発展を目指す電竜戦の活動に賛同しています。</p>
+<p>「電竜」のハンコが押してある本は、売上の50%を電竜戦に寄付します。</p>
+<p>売上と寄付の記録は<a href="https://tappoy.com/minds-eye-tsume-shogi/#denryu-donations" target="_blank" rel="noopener noreferrer">心眼将棋の公式ページ</a>で公開します。寄付用の積立額が十万円以上になったら寄付します。</p>
+</section>
+<section><h2>変更履歴</h2><ul><li><code>2026-09-24</code> <code>v1.0</code>: 初版リリース</li></ul></section>
+<p class="manual-copyright">© 2026 タッポイ合同会社</p>
+</article>`;}
+function startSample(id){
+ const info=BOOKS.find(b=>b.id===id);if(!info||!SAMPLE_INDICES.every(i=>info.questions[i]))return;
+ if(sampleSession)endSample();
+ sampleSession={id,previousIndex:problemIndex,progress:freshBook()};problemIndex=SAMPLE_INDICES[0];
+ renderSample();document.querySelector('#sample-dialog').showModal();fitPositionColumns();
+}
+function renderSample(){
+ problem=book().questions[problemIndex];
+ document.querySelector('#sample-dialog').innerHTML=uiMarkup('<div class="sample-top"><h2 id="sample-book-title">'+book().title+'</h2>'+button('×','sample-close','sample-close','aria-label="'+(languageSelect.value==='en'?'Close':'閉じる')+'"')+'</div><h3 class="sample-title">問題 '+problemLabel(problemIndex)+'</h3>'+positionHTML()+'<nav class="sample-picker" aria-label="'+uiText('立ち読み')+'">'+SAMPLE_INDICES.map(i=>button(problemLabel(i),'sample-question','','data-index="'+i+'" '+(i===problemIndex?'aria-current="page"':''))).join('')+'</nav>');
+ fitPositionColumns();
+}
+function endSample(){if(!sampleSession)return;problemIndex=sampleSession.previousIndex;sampleSession=null;problem=book().questions[problemIndex];document.querySelector('#sample-dialog').close();document.querySelector('#sample-dialog').innerHTML='';}
+document.querySelector('#sample-dialog').addEventListener('close',()=>{if(!document.querySelector('#sample-dialog').open)endSample();});
+document.querySelector('#sample-dialog').addEventListener('click',event=>{if(event.target===event.currentTarget){const r=event.currentTarget.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)endSample();}});
+function appFooter(){
+ const reader=!sampleSession&&state.selectedKind==='denryu',cover=reader?'denryu':'book';
+ return '<footer class="app-footer" aria-label="アプリのナビゲーション"><nav class="footer-nav" aria-label="画面の移動">'+button('本棚','shelf',currentScreen==='shelf'?'active':'',currentScreen==='shelf'?'aria-current="page"':'')+button('この本',cover,currentScreen===cover?'active':'',currentScreen==='manual'?'disabled':currentScreen===cover?'aria-current="page"':'')+(reader?denryuNavigation():problemNavigation())+'</nav></footer>';
+}
+function navigationIndex(direction){
+ if(sampleSession)return SAMPLE_INDICES[(SAMPLE_INDICES.indexOf(problemIndex)+direction+SAMPLE_INDICES.length)%SAMPLE_INDICES.length];
+ const marks=progress().marks,n=book().questions.length;
+ const target=marks.slice(0,n).includes(null)?null:marks.slice(0,n).includes('red')?'red':'green';
+ for(let step=1;step<n;step++){const i=(problemIndex+direction*step+n)%n;if(marks[i]===target)return i;}
+ return -1;
+}
+function nextIndex(){return navigationIndex(1);}
+function problemNavigation(){
+ const reading=['question','answer'].includes(currentScreen),c=counts(),color=c.white>0?'white':c.red>0?'red':'green',status=color==='white'?'未回答':color==='red'?'不正解':'正解';
+ const square='<span class="nav-square '+color+'" aria-hidden="true"></span>';
+ return button('前の'+square,'prev','',(!reading||navigationIndex(-1)<0?'disabled ':'')+'aria-label="前の'+status+'の問題"')+button('次の'+square,'next','',(!reading||nextIndex()<0?'disabled ':'')+'aria-label="次の'+status+'の問題"');
+}
+function problemDock(){const answer=currentScreen==='answer';
+ return '<section class="problem-dock" aria-label="問題の操作">'+(answer?'<fieldset class="self-report"><legend>自己採点</legend><label class="grade green"><input type="radio" name="grade" value="green" '+(progress().marks[problemIndex]==='green'?'checked':'')+'><svg class="grade-icon" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="13"/></svg><span>正解</span></label><label class="grade red"><input type="radio" name="grade" value="red" '+(progress().marks[problemIndex]==='red'?'checked':'')+'><svg class="grade-icon" viewBox="0 0 40 40" aria-hidden="true"><path d="m10 10 20 20m0-20L10 30"/></svg><span>不正解</span></label>'+button('<svg class="grade-icon" viewBox="0 0 40 40" aria-hidden="true"><path d="m8 23 15-15a3 3 0 0 1 4 0l7 7a3 3 0 0 1 0 4L19 34h-7l-4-4a5 5 0 0 1 0-7Zm8-8 14 14M19 34h16"/></svg><span>クリア</span>','clear','clear grade-clear',progress().marks[problemIndex]===null?'disabled':'')+'</fieldset>'+button('出題','question','round-action return-question','aria-label="出題に戻る"'):button('解答','answer','round-action reveal-answer',sampleSession?'disabled':''))+'</section>';
+}
+let readingScrollKey=null;
+const readingScrollPositions=new Map();
+function showScreen(next,{focus=false}={}){
+ if(sampleSession){if(['answer','complete','question','book'].includes(next)){renderSample();return;}endSample();}
+ if(!['shelf','manual','book','shop','question','answer','complete','denryu','game'].includes(next))return;
+ rememberDenryuScroll();
+ if(next!=='game')denryuProgress().scroll={};
+ if(readingScrollKey)readingScrollPositions.set(readingScrollKey,document.querySelector('.page-body')?.scrollTop||0);
+ const reading=['question','answer'].includes(next);
+ const nextKey=reading?[state.selected,problemIndex,progress().round].join(':'):null;
+ if(!reading||(readingScrollKey&&readingScrollKey.split(':').slice(0,3).join(':')!==nextKey))readingScrollPositions.clear();
+ readingScrollKey=reading?[state.selected,problemIndex,progress().round,next].join(':'):null;
+ currentScreen=next;notice=notice||'';let content='',dock='',header='';
+ if(next==='shelf')content=shelfHTML();
+ if(next==='denryu')content=denryuCover();
+ if(next==='game'){header=denryuGameHeader();content=denryuReader();}
+ if(next==='manual'){header=heading('説明書');content=manualHTML();}
+ if(next==='book'){const b=progress();content=heading(book().title,'',b.round)+grid(book().id)+legend(b);content='<div class="book-content">'+content+'</div>';dock='<section class="problem-dock book-donation-dock" aria-label="本の操作">'+(book().series==='jissen'?denryuSeal():'')+button(phase()==='complete'?'クリア':'続き','resume','round-action resume-book')+'</section>';}
+ if(next==='shop'){
+  const practical=b=>JISSEN_BOOKS.some(p=>p.id===b.id)||b.id.startsWith('jissen-');
+  const available=shopTab==='kifu'?DENRYU_BOOKS.filter(b=>!b.free&&!state.owned.includes(b.id)):BOOKS.filter(b=>(!b.preview||b.prototypeOnly)&&!state.owned.includes(b.id)&&practical(b)===(shopTab==='practical'));
+  const tabs='<div class="shop-tabs" role="tablist" aria-label="'+uiText('本の種類')+'">'+SHOP_TABS.map(([id,label])=>button(label,'shop-tab','','role="tab" id="shop-tab-'+id+'" data-tab="'+id+'" aria-controls="shop-panel" aria-selected="'+(shopTab===id)+'" tabindex="'+(shopTab===id?'0':'-1')+'"')).join('')+'</div>';
+  content=heading('本を追加')+tabs+'<div id="shop-panel" role="tabpanel" aria-labelledby="shop-tab-'+shopTab+'" class="shop-list">'+(available.length?available.map(shopTab==='kifu'?denryuShopBook:shopBook).join(''):'<p class="empty">現在、追加できる本はありません。</p>')+'</div>'+'<p class="purchase-note">本の追加はアプリ版のみで提供しています</p>';
+ }
+
+ if(next==='question'||next==='answer'){
+  problem=book().questions[problemIndex];header='<header class="question-title"><p class="eyebrow practical-bookline"><span>'+book().title+'</span>'+''+'</p><div class="question-title-row"><div class="problem-heading"><h1 id="screen-title" tabindex="-1">問題 '+problemLabel(problemIndex)+'</h1>'+practicalInfoButton()+'</div>'+roundBadge(progress().round)+'</div></header>';content=(next==='question'?positionHTML():'<div class="position solution" aria-label="変化手順">'+problem.variations.map((v,i)=>solutionHTML(v.moves,v.start,'変化'+String(i+1).replace(/[0-9]/g,d=>'〇一二三四五六七八九'[Number(d)]))).join('')+'</div>');dock=problemDock();
+ }
+ if(next==='question'||next==='answer')header+=practicalSourceHTML();
+ if(next==='complete'){if(phase()!=='complete'){showScreen('book');return;}content='<div class="celebration"><span class="seal" aria-hidden="true">✓</span>'+heading(progress().round+'周目クリア！',book().title)+'<p>81問、すべて緑になりました。</p></div>'+grid(state.selected,{interactive:false})+button((progress().round+1)+'周目を始める','new-round','primary')+'<p class="round-note">次の周回は、白い81マスから。</p>';}
+ if(next==='answer'){
+  const main='<div class="position solution fixed-main-answer" aria-label="解答手順">'+solutionHTML()+'</div>';
+  header+=main;
+ }
+ document.querySelector('#screen').innerHTML=uiMarkup((header?'<div class="fixed-problem-header">'+header+'</div>':'')+'<div class="page-body '+(next==='denryu'?'denryu-page denryu-cover':next==='game'?'denryu-page reading game-page':next==='book'?'reading book-page':next==='question'?'reading question-page':next==='answer'?'reading':'')+'">'+content+dock+(notice?'<p class="notice" role="status">'+escapeHTML(notice)+'</p>':'')+'</div>'+appFooter());
+ localizeChrome();
+ if(next==='game')document.querySelector('.page-body').scrollTop=Number(denryuProgress().scroll[denryuGameId])||0;
+ fitPositionColumns();if(readingScrollKey)document.querySelector('.page-body').scrollTop=readingScrollPositions.get(readingScrollKey)||0;if(focus)document.querySelector('#screen-title')?.focus({preventScroll:true});
+ if(next==='answer')bindSolutionContext();
+}
+function selectBook(id){if(!state.owned.includes(id))return;state.selected=id;state.selectedKind='tsume';save();showScreen('book',{focus:true});}
+function selectProblem(index){if(sampleSession){if(!SAMPLE_INDICES.includes(index))return;problemIndex=index;renderSample();return;}if(!Number.isInteger(index)||index<0||index>=81)return;problemIndex=index;progress().last=index;save();showScreen('question',{focus:true});}
+function resume(){const marks=progress().marks;const white=marks.indexOf(null);if(white>=0){selectProblem(white);return;}const red=marks.indexOf('red');if(red>=0){selectProblem(red);return;}showScreen('complete');}
+function nextAfterGrade(){
+ const marks=progress().marks;
+ for(const target of [null,'red']){
+  for(let step=1;step<=marks.length;step++){
+   const i=(problemIndex+step)%marks.length;
+   if(marks[i]===target)return i;
+  }
+ }
+ return -1;
+}
+function mark(value){if(sampleSession)return;if(currentScreen!=='answer')return;progress().marks[problemIndex]=value;const finished=phase()==='complete';progress().completedAt=finished?(progress().completedAt||new Date().toISOString()):null;save();if(finished){showScreen('complete',{focus:true});return;}if(value!==null){const next=nextAfterGrade();if(next>=0){selectProblem(next);return;}}showScreen('answer');}
+function startRound(){if(sampleSession)return;if(phase()!=='complete')return;const b=progress();b.history.push({round:b.round,date:b.completedAt||new Date().toISOString()});b.round++;b.marks=Array(81).fill(null);b.last=0;b.completedAt=null;save();showScreen('book',{focus:true});}
+function canPurchase(id){return (BOOKS.some(b=>b.id===id&&(!b.preview||b.prototypeOnly))||DENRYU_BOOKS.some(b=>b.id===id&&!b.free))&&!state.owned.includes(id);}
+function shopBook(info){
+ const practical=info.series==='jissen';
+ const sampleIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5c-3-2-6-2-9-1v15c3-1 6-1 9 1 3-2 6-2 9-1V4c-3-1-6-1-9 1Zm0 0v15"/></svg>';
+ return '<article class="shop-book"><div class="mini-cover '+(practical?'practical-mini-cover':'')+'" aria-hidden="true"><span>'+(practical?'実戦詰め':info.mate+'手詰め')+'</span><strong>'+info.title.split('　')[1]+'</strong>'+(practical?denryuSeal():'')+'</div><div><h2>'+info.title+'</h2><p>81問</p>'+button('<span>購入する</span>','purchase','purchase','data-id="'+info.id+'"')+(SAMPLE_INDICES.every(i=>info.questions[i])?button(sampleIcon,'sample','sample-open','data-id="'+info.id+'" aria-label="'+uiText('立ち読み')+'" title="'+uiText('立ち読み')+'" aria-haspopup="dialog" aria-controls="sample-dialog"'):'')+'</div></article>';
+}
+function purchase(){document.querySelector('#purchase-title').textContent=uiText('本を追加');document.querySelector('#purchase-dialog').showModal();}
+function action(name){notice='';if(name==='practical-info'){openPracticalInfo();return;}if(denryuAction(name))return;if(['shelf','manual','book','shop','question','answer'].includes(name)){showScreen(name,{focus:true});return;}if(name==='prev'){const i=navigationIndex(-1);if(i>=0)selectProblem(i);}if(name==='next'){const i=nextIndex();if(i>=0)selectProblem(i);}if(name==='clear')mark(null);if(name==='resume')resume();if(name==='new-round')startRound();if(name==='restore')purchase();}
+document.addEventListener('click',event=>{const target=event.target.closest('button');if(!target)return;if(target.dataset.denryuBook){selectDenryuBook(target.dataset.denryuBook);return;}if(target.dataset.game){openDenryuGame(target.dataset.game);return;}if(target.dataset.reading){openReading(target.dataset.reading);return;}if(target.dataset.open){if(!sampleSession)state.selected=target.dataset.open;selectProblem(Number(target.dataset.index));return;}if(target.dataset.transfer){transferBook(target.dataset.transfer);return;}if(target.dataset.book){selectBook(target.dataset.book);return;}if(target.dataset.resume){selectBook(target.dataset.resume);return;}if(target.dataset.action==='shop-tab'){shopTab=target.dataset.tab;showScreen('shop');document.querySelector('#shop-tab-'+shopTab).focus({preventScroll:true});return;}if(target.dataset.action==='sample-close'){endSample();return;}if(target.dataset.action==='sample-question'){if(sampleSession)selectProblem(Number(target.dataset.index));return;}if(target.dataset.action==='sample'){startSample(target.dataset.id);return;}if(target.dataset.action==='purchase'){purchase(target.dataset.id);return;}if(target.dataset.action)action(target.dataset.action);});
+document.addEventListener('keydown',event=>{const tab=event.target.closest('[role=tab][data-tab]');if(!tab||!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;event.preventDefault();const index=SHOP_TABS.findIndex(([id])=>id===tab.dataset.tab);const next=event.key==='Home'?0:event.key==='End'?2:(index+(event.key==='ArrowRight'?1:2))%3;document.querySelector('#shop-tab-'+SHOP_TABS[next][0]).click();});
+document.addEventListener('click',event=>{if(event.target.name==='grade')mark(event.target.value);});
+document.querySelector('#practical-info-close').addEventListener('click',()=>document.querySelector('#practical-info-dialog').close());
+document.querySelector('#practical-info-dialog').addEventListener('click',event=>{if(event.target===event.currentTarget){const r=event.currentTarget.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)event.currentTarget.close();}});
+
+document.querySelector('#purchase-cancel').addEventListener('click',()=>{purchaseId=null;document.querySelector('#purchase-dialog').close();});
+function openReading(text){
+ if(languageSelect.value==='ja')return;
+ document.querySelector('#reading-content').innerHTML=readingHTML(text);
+ const dialog=document.querySelector('#reading-dialog');
+ dialog.showModal();
+ const rect=document.querySelector('.phone').getBoundingClientRect();
+ dialog.style.left=(rect.left+rect.width/2)+'px';dialog.style.top=(rect.top+rect.height/2)+'px';
+ dialog.style.width=(rect.width-32)+'px';
+ fitReading();
+}
+function fitReading(){
+ const dialog=document.querySelector('#reading-dialog');if(!dialog.open)return;
+ const table=dialog.querySelector('.reading-table'), rows=[...table.rows];
+ const context=document.createElement('canvas').getContext('2d');
+ const measure=(text,font)=>{context.font=font;return Math.ceil(context.measureText(text).width);};
+ const bases=[...rows[0].cells].map((cell,i)=>Math.max(32,measure(cell.textContent,'28px "Hiragino Mincho ProN",serif'),measure(rows[1].cells[i].textContent,'14px -apple-system,sans-serif'),...rows[2].cells[i].textContent.split(/\s+/).map(word=>measure(word,'13px -apple-system,sans-serif')))+6);
+ const width=document.querySelector('#reading-content').clientWidth, natural=bases.reduce((a,b)=>a+b,0)+Math.max(0,bases.length-1)*8;
+ const scale=Math.min(1,width/natural), extra=Math.max(0,width-natural*scale)/bases.length;
+ table.style.setProperty('--reading-scale',scale);
+ rows.forEach(row=>[...row.cells].forEach((cell,i)=>cell.style.width=((bases[i]+(i<bases.length-1?8:0))*scale+extra)+'px'));
+}
+window.addEventListener('resize',()=>{if(document.querySelector('#reading-dialog').open){const rect=document.querySelector('.phone').getBoundingClientRect();document.querySelector('#reading-dialog').style.width=(rect.width-32)+'px';fitReading();}});
+document.querySelector('#reading-dialog').addEventListener('click',event=>{event.stopPropagation();document.querySelector('#reading-dialog').close();});
+function fitNotationHelp(){
+ const dialog=document.querySelector('#notation-help-dialog');if(!dialog.open)return;
+ const rect=document.querySelector('.phone').getBoundingClientRect();
+ Object.assign(dialog.style,{left:(rect.left+8)+'px',top:(rect.top+8)+'px',width:(rect.width-16)+'px',height:(rect.height-16)+'px'});
+}
+function openNotationHelp(){
+ if(languageSelect.value==='ja')return;
+ document.querySelector('#notation-help-content').innerHTML=notationHelp();
+ document.querySelector('#notation-help-dialog').showModal();fitNotationHelp();
+}
+document.querySelector('#notation-help-open').addEventListener('click',openNotationHelp);
+document.querySelector('#notation-help-dialog').addEventListener('click',event=>{
+ event.stopPropagation();
+ document.querySelector('#notation-help-dialog').close();
+});
+if(typeof window!=='undefined')window.addEventListener('resize',fitNotationHelp);
+window.addEventListener('pagehide',rememberDenryuScroll);
+showScreen('shelf');
+if(typeof ResizeObserver!=='undefined')new ResizeObserver(fitPositionColumns).observe(document.querySelector('#screen'));
+</script></body></html>
