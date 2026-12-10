@@ -93,7 +93,7 @@ function englishManual(){return `<article class="manual-content" aria-labelledby
 <p>Books using Denryu-sen game records bear the “電竜” (Denryu) stamp.</p>
 </section>
 <section><h2>Practical Mate</h2><p>These books contain mating positions from Denryu-sen games with recognizable remnants of castles. Each book has 81 puzzles, in Hard and Master levels.</p><p>Find a mate from an actual game position. Each puzzle identifies the source, the move reached, and whether you play first or second. All pieces and both hands stay as in the game.</p><p>Keep giving check and force mate against every defensive reply. Other mating solutions and unused pieces in hand are allowed.</p></section>
-<section><h2>Version history</h2><ul><li><code>2026-09-24</code> <code>v1.0</code>: Initial release</li></ul></section>
+<section><h2>Version history</h2><ul><li><code>2026-12-10</code> <code>v1.0</code>: Initial release</li></ul></section>
 <p class="manual-copyright">© 2026 TAPPOY G.K.</p>
 </article>`;}
 
